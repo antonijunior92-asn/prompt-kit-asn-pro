@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Gemini & ChatGPT — Prompt Kit ASN Pro</title>
+  <link rel="icon" type="image/png" href="../icons/icon32.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar: #f9fafb;
+      --surface: #f4f4f5;
+      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    html.dark {
+      --bg: #212121;
+      --sidebar: #171717;
+      --surface: #2f2f2f;
+      --border: #383838;
+      --text: #ececec;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      overflow: hidden;
+    }
+    aside {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sim-title {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+    .sim-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sim-btn:hover { opacity: 0.88; }
+    .sim-btn.active { border-color: #10b981; color: #10b981; }
+    main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .topbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 24px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .greeting {
+      margin: auto;
+      text-align: center;
+    }
+    .greeting h1 {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .greeting p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .msg {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+    }
+    .composer-wrap {
+      padding: 14px 24px 24px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .composer-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #prompt-textarea {
+      min-height: 52px;
+      max-height: 220px;
+      overflow-y: auto;
+      outline: none;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    #prompt-textarea:empty::before {
+      content: "Tanyakan apa saja... (ketik // atau tekan Alt+P untuk Prompt Kit ASN)";
+      color: var(--muted);
+    }
+    .composer-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .send-btn {
+      border: none;
+      background: #14532d;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="sim-title">Simulasi Host AI</div>
+    <button type="button" class="sim-btn" id="newChatBtn" data-pk-new-chat="true">+ Percakapan Baru</button>
+    <button type="button" class="sim-btn active" id="modeGeminiBtn">Mode: Gemini</button>
+    <button type="button" class="sim-btn" id="modeChatGPTBtn">Mode: ChatGPT</button>
+    <button type="button" class="sim-btn" id="toggleDarkBtn">Ganti Tema Host (Terang/Gelap)</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <strong id="platformHeader">Google Gemini — Percakapan Baru</strong>
+      <span id="statusLabel" style="color: var(--muted);">Status: New Chat</span>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="greeting" id="greetingBox">
+        <h1>Halo, ada yang bisa dibantu hari ini?</h1>
+        <p>Popup Prompt Kit ASN otomatis muncul pada percakapan baru. Tekan Alt+P atau ketik <code>//</code> kapan saja.</p>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-box">
+        <div id="prompt-textarea" class="ql-editor ProseMirror" role="textbox" contenteditable="true"></div>
+        <div class="composer-foot">
+          <span>Simulasi kolom input Gemini &amp; ChatGPT</span>
+          <button type="button" class="send-btn" id="sendBtn" data-testid="send-button" disabled>Kirim</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Mock platform state before loading extension scripts
+    window.__PK_MOCK_PLATFORM = "gemini";
+    window.__PK_CSS_URL = "../src/shared/styles.css";
+    let hasMessages = false;
+    window.__PK_MOCK_IS_NEW_CHAT = () => !hasMessages;
+
+    const composer = document.getElementById("prompt-textarea");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatArea = document.getElementById("chatArea");
+    const greetingBox = document.getElementById("greetingBox");
+    const statusLabel = document.getElementById("statusLabel");
+    const platformHeader = document.getElementById("platformHeader");
+
+    function updateSendBtn() {
+      sendBtn.disabled = !composer.innerText.trim();
+    }
+    composer.addEventListener("input", updateSendBtn);
+
+    sendBtn.addEventListener("click", () => {
+      const txt = composer.innerText.trim();
+      if (!txt) return;
+      hasMessages = true;
+      greetingBox.style.display = "none";
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.setAttribute("data-testid", "conversation-turn-1");
+      div.textContent = txt;
+      chatArea.appendChild(div);
+      composer.innerHTML = "";
+      updateSendBtn();
+      statusLabel.textContent = "Status: Percakapan Aktif";
+    });
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      hasMessages = false;
+      chatArea.querySelectorAll(".msg").forEach((n) => n.remove());
+      greetingBox.style.display = "block";
+      composer.innerHTML = "";
+      updateSendBtn();
+      statusLabel.textContent = "Status: New Chat";
+    });
+
+    document.getElementById("modeGeminiBtn").addEventListener("click", () => {
+      window.__PK_MOCK_PLATFORM = "gemini";
+      platformHeader.textContent = "Google Gemini — Percakapan Baru";
+      document.getElementById("modeGeminiBtn").classList.add("active");
+      document.getElementById("modeChatGPTBtn").classList.remove("active");
+    });
+
+    document.getElementById("modeChatGPTBtn").addEventListener("click", () => {
+      window.__PK_MOCK_PLATFORM = "chatgpt";
+      platformHeader.textContent = "ChatGPT — Percakapan Baru";
+      document.getElementById("modeChatGPTBtn").classList.add("active");
+      document.getElementById("modeGeminiBtn").classList.remove("active");
+    });
+
+    document.getElementById("toggleDarkBtn").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+  </script>
+
+  <!-- Load exact Chrome Extension scripts -->
+  <script src="../src/data/default-prompts.js"></script>
+  <script src="../src/shared/icons.js"></script>
+  <script src="../src/shared/store.js"></script>
+  <script src="../src/shared/search.js"></script>
+  <script src="../src/content/adapters.js"></script>
+  <script src="../src/content/overlay.js"></script>
+  <script src="../src/content/content.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Kit ASN Pro — Satker 693705",
+  "short_name": "Prompt Kit ASN",
+  "version": "1.0.0",
+  "description": "Popup prompt cerdas otomatis saat membuka percakapan baru di Gemini & ChatGPT. 154+ prompt ASN & PPSPM siap pakai, pencarian cepat, pengisi variabel, dan tambah prompt kustom.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "clipboardWrite"
+  ],
+  "action": {
+    "default_title": "Prompt Kit ASN Pro (Alt+P)",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "commands": {
+    "toggle-prompt-kit": {
+      "suggested_key": {
+        "default": "Alt+P",
+        "mac": "Alt+P"
+      },
+      "description": "Buka / tutup popup Prompt Kit ASN di Gemini atau ChatGPT"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "src/data/default-prompts.js",
+        "src/shared/icons.js",
+        "src/shared/store.js",
+        "src/shared/search.js",
+        "src/content/adapters.js",
+        "src/content/overlay.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/shared/styles.css",
+        "icons/*.png"
+      ],
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ]
+    }
+  ]
+}
